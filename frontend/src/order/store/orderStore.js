@@ -4,12 +4,14 @@ import request from '../../share/shared/request'
 export const useOrderStore = create((set, get) => ({
   lines: {},
   placed: null,
+  error: '',
 
   addItem: (product) =>
     set((state) => {
       const current = state.lines[product.id]
       return {
         placed: null,
+        error: '',
         lines: {
           ...state.lines,
           [product.id]: { product, quantity: (current?.quantity ?? 0) + 1 },
@@ -36,6 +38,7 @@ export const useOrderStore = create((set, get) => ({
 
     const total = items.reduce((sum, line) => sum + line.product.price * line.quantity, 0)
 
+    set({ error: '' })
     try {
       // 1. Create the order first
       const orderResult = await request('/orders', {
@@ -51,6 +54,7 @@ export const useOrderStore = create((set, get) => ({
       })
       const order = orderResult?.data ?? orderResult
       const orderId = order.id
+      if (!orderId) throw new Error('Order was not created.')
 
       // 2. Add each item to the same order
       for (const line of items) {
@@ -78,6 +82,7 @@ export const useOrderStore = create((set, get) => ({
       return placed
     } catch (err) {
       console.error('Failed to place order on server:', err)
+      set({ error: err.message || 'Could not send your order. Please try again.' })
       return null
     }
   },

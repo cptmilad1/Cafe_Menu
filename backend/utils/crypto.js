@@ -1,7 +1,5 @@
-const crypto = require('crypto-js')
+const crypto = require('node:crypto')
 
-const cryptoToken = async()=>{
-    const key = await crypto.lib.WordArray.random(32)
-    return key
-}
+const cryptoToken = () => crypto.randomBytes(32).toString('hex')
+
 module.exports = cryptoToken

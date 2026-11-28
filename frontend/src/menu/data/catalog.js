@@ -19,7 +19,9 @@ const fallbackProducts = [
 
 export async function fetchCategories() {
   try {
-    return await request('/categories', { method: 'GET' })
+    const res = await request('/categories', { method: 'GET' })
+    const list = res?.data ?? res
+    return Array.isArray(list) && list.length > 0 ? list : fallbackCategories
   } catch (err) {
     console.warn('Using fallback categories (API unavailable):', err.message)
     return fallbackCategories
@@ -28,7 +30,9 @@ export async function fetchCategories() {
 
 export async function fetchProducts() {
   try {
-    return await request('/products', { method: 'GET' })
+    const res = await request('/products', { method: 'GET' })
+    const list = res?.data ?? res
+    return Array.isArray(list) && list.length > 0 ? list : fallbackProducts
   } catch (err) {
     console.warn('Using fallback products (API unavailable):', err.message)
     return fallbackProducts

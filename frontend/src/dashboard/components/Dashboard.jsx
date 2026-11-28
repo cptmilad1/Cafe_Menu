@@ -12,22 +12,6 @@ export default function Dashboard() {
   const user = useAuthStore((state) => state.user)
   const logout = useAuthStore((state) => state.logout)
 
-  if (!user || !ALLOWED_ROLES.includes(user.role)) {
-    return (
-      <SectionShell id="dashboard" eyebrow="Dashboard" title="Access Denied">
-        <GlassPanel strong className="w-full max-w-md mx-auto p-8 text-center">
-          <h2 className="text-2xl font-display font-bold mb-4">Access Denied</h2>
-          <p className="mb-6 text-crema-200">
-            Only admin, manager, and cashier can view the dashboard.
-          </p>
-          <GlassButton variant="ghost" onClick={logout}>
-            Sign Out
-          </GlassButton>
-        </GlassPanel>
-      </SectionShell>
-    )
-  }
-
   const [stats, setStats] = useState({
     totalOrders: 0,
     totalRevenue: 0,
@@ -36,7 +20,10 @@ export default function Dashboard() {
   const [recentOrders, setRecentOrders] = useState([])
   const [loading, setLoading] = useState(true)
 
+  const allowed = Boolean(user && ALLOWED_ROLES.includes(user.role))
+
   useEffect(() => {
+    if (!allowed) return
     const loadDashboard = async () => {
       try {
         const [ordersRes, tablesRes] = await Promise.all([
@@ -59,7 +46,23 @@ export default function Dashboard() {
       }
     }
     loadDashboard()
-  }, [])
+  }, [allowed])
+
+  if (!allowed) {
+    return (
+      <SectionShell id="dashboard" eyebrow="Dashboard" title="Access Denied">
+        <GlassPanel strong className="w-full max-w-md mx-auto p-8 text-center">
+          <h2 className="text-2xl font-display font-bold mb-4">Access Denied</h2>
+          <p className="mb-6 text-crema-200">
+            Only admin, manager, and cashier can view the dashboard.
+          </p>
+          <GlassButton variant="ghost" onClick={logout}>
+            Sign Out
+          </GlassButton>
+        </GlassPanel>
+      </SectionShell>
+    )
+  }
 
   return (
     <SectionShell id="dashboard" eyebrow="Dashboard" title={`Welcome, ${user.full_name || user.email}`}>

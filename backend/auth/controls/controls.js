@@ -1,4 +1,4 @@
-require('dotenv').config()
+require('dotenv').config({ path: require('path').join(__dirname, '../../../.env') })
 const jwt = require('jsonwebtoken')
 const bcrypt = require('bcryptjs')
 const pool = require('../../utils/pool')
@@ -9,24 +9,36 @@ const Report = require('../../utils/reportSenter')
 const AppError = require('../../utils/appError')
 const cryptoToken = require('../../utils/crypto')
 
-const JWT_SECRET = process.env.JWT_SECRET
+const JWT_SECRET = process.env.JWT_SECRET || 'dev_only_secret_change_me'
 
 
 async function createUser(body) {
-    const {fullName, email, password} = body
+    const { full_name, email, password } = body
     const token = cryptoToken()
     const passwordHash = await bcrypt.hash(password, 10)
-    const result = await pool.query(
-        `INSERT INTO users (full_name, email, password_hash)
-         VALUES ($1, $2, $3)
-         RETURNING id, full_name, email, role, is_active, created_at;`,
-        [fullName, email, passwordHash]
-    )
-    const insertTokens = await pool.query(`INSERT INTO access_token(user_id, token) VALUES ($1, $2)`, [result.rows[0].id, token])
-    if(result.rowCount == 0 && insertTokens.rowCount == 0){
-        throw new AppError(404, "database error cannot add user")
+    const client = await pool.connect()
+    try {
+        await client.query('BEGIN')
+        const result = await client.query(
+            `INSERT INTO users (full_name, email, password_hash)
+             VALUES ($1, $2, $3)
+             RETURNING id, full_name, email, role, is_active, created_at;`,
+            [full_name, email, passwordHash]
+        )
+        const insertTokens = await client.query(
+            `INSERT INTO access_token (user_id, token) VALUES ($1, $2)`,
+            [result.rows[0].id, token]
+        )
+        if (result.rowCount === 0 || insertTokens.rowCount === 0)
+            throw new AppError(500, 'database error cannot add user')
+        await client.query('COMMIT')
+        return result.rows[0]
+    } catch (err) {
+        await client.query('ROLLBACK')
+        throw err
+    } finally {
+        client.release()
     }
-    return result.rows[0]
 }
 
 function sendAuth(res, status, msg, user) {
@@ -59,12 +71,7 @@ async function signIn(req, res, next) {
             throw new AppError(401, 'Invalid email or password!')
         if (!user.is_active)
             throw new AppError(403, 'This account is inactive!')
-        const validUser = await pool.query(`select token from access_token where user_id=$1`,[user.id])
-        if(validUser.rowCount == 0)
-            throw new AppError(404, "User cannot Logged in!")
         delete user.password_hash
-        const token = signToken(user, JWT_SECRET)
-        insertToken(res, token)
         return sendAuth(res, 200, 'User signed in successfully', user)
     } catch (err) {
         next(err)

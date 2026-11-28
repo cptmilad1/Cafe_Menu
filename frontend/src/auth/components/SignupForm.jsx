@@ -22,8 +22,9 @@ export default function SignupForm({ onSuccess }) {
         method: 'POST',
         body: { full_name: fullName, email, password },
       })
-      setAuth(data.user, data.token)
-      if (onSuccess) onSuccess(data.user)
+      const payload = data?.data ?? data
+      setAuth(payload.user, payload.token)
+      if (onSuccess) onSuccess(payload.user)
     } catch (err) {
       setError(err.message || 'Signup failed')
     } finally {
