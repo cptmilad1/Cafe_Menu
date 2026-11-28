@@ -38,12 +38,13 @@ const OrderSection = () => {
   const items = Object.values(lines)
   const update = (key) => (event) => setForm((prev) => ({ ...prev, [key]: event.target.value }))
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
     const found = validateCustomer(form)
     setErrors(found)
     if (Object.keys(found).length > 0 || items.length === 0) return
-    placeOrder(form)
+    const placed = await placeOrder(form)
+    if (!placed) return
     setForm({ name: '', table: '' })
     document.getElementById('barista')?.scrollIntoView()
   }

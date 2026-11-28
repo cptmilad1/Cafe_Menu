@@ -5,10 +5,15 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev" : "node ./server/server.js"
+    "dev": "nodemon ./server/server"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs"
+  "type": "commonjs",
+  "dependencies": {
+    "crypto-js": "^4.2.0",
+    "nodemon": "^3.1.14",
+    "zod": "^4.6.7"
+  }
 }
