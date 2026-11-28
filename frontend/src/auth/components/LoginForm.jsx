@@ -10,7 +10,7 @@ export default function LoginForm({ onSuccess }) {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
-  const setAuth = useAuthStore((state) => state.setAuth)
+  const {setAuth} = useAuthStore()
 
   const handleSubmit = async (e) => {
     e.preventDefault()
