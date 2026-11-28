@@ -21,8 +21,9 @@ export default function LoginForm({ onSuccess }) {
         method: 'POST',
         body: { email, password },
       })
-      setAuth(data.user, data.token)
-      if (onSuccess) onSuccess(data.user)
+      const payload = data?.data ?? data
+      setAuth(payload.user, payload.token)
+      if (onSuccess) onSuccess(payload.user)
     } catch (err) {
       setError(err.message || 'Login failed')
     } finally {

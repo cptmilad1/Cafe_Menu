@@ -3,7 +3,6 @@ import CustomerJourneyPage from './pages/CustomerJourneyPage'
 import LoginForm from './auth/components/LoginForm'
 import SignupForm from './auth/components/SignupForm'
 import Dashboard from './dashboard/components/Dashboard'
-import { useAuthStore } from './auth/store'
 
 const VIEWS = {
   HOME: 'home',
@@ -26,30 +25,47 @@ function getViewFromHash() {
   }
 }
 
+const goHome = () => {
+  window.location.hash = '#/'
+}
+
+const CenteredPage = ({ children }) => (
+  <div className="cafe-backdrop flex min-h-screen items-center justify-center px-4">
+    {children}
+  </div>
+)
+
 const App = () => {
-  const [view, setView] = useState(getViewFromHash())
-  const { isAuthenticated } = useAuthStore((state) => ({
-    isAuthenticated: state.isAuthenticated,
-  }))
+  const [view, setView] = useState(getViewFromHash)
 
   useEffect(() => {
-    const onHashChange = () => {
-      setView(getViewFromHash())
-    }
+    const onHashChange = () => setView(getViewFromHash())
     window.addEventListener('hashchange', onHashChange)
     return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
 
   if (view === VIEWS.LOGIN) {
-    return <LoginForm onSuccess={() => setView(VIEWS.HOME)} />
+    return (
+      <CenteredPage>
+        <LoginForm onSuccess={goHome} />
+      </CenteredPage>
+    )
   }
 
   if (view === VIEWS.SIGNUP) {
-    return <SignupForm onSuccess={() => setView(VIEWS.HOME)} />
+    return (
+      <CenteredPage>
+        <SignupForm onSuccess={goHome} />
+      </CenteredPage>
+    )
   }
 
   if (view === VIEWS.DASHBOARD) {
-    return <Dashboard />
+    return (
+      <div className="cafe-backdrop min-h-screen">
+        <Dashboard />
+      </div>
+    )
   }
 
   return <CustomerJourneyPage />

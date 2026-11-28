@@ -31,6 +31,7 @@ const OrderSection = () => {
   const total = useOrderStore(selectTotal)
   const changeQuantity = useOrderStore((state) => state.changeQuantity)
   const placeOrder = useOrderStore((state) => state.placeOrder)
+  const orderError = useOrderStore((state) => state.error)
 
   const [form, setForm] = useState({ name: '', table: '' })
   const [errors, setErrors] = useState({})
@@ -99,6 +100,9 @@ const OrderSection = () => {
           <Field label="Table number" type="number" inputMode="numeric" min="1" max="99" value={form.table} onChange={update('table')} error={errors.table} placeholder="12" />
           {items.length === 0 && (
             <p className="text-sm text-crema-200">Add at least one item to place your order.</p>
+          )}
+          {orderError && (
+            <p role="alert" className="text-sm text-ember-400">{orderError}</p>
           )}
           <GlassButton type="submit" className="w-full" disabled={items.length === 0}>
             Send order to barista

@@ -61,7 +61,7 @@ const BaristaSection = () => {
                 ))}
               </ol>
               <p className="mt-4 text-sm text-crema-200">
-                Preview only: this order has not been sent to the café server yet.
+                Your order has been sent to the barista.
               </p>
               <GlassButton variant="ghost" className="mt-4" onClick={reset}>Start a new order</GlassButton>
             </div>

@@ -1,4 +1,4 @@
-require('dotenv').config()
+require('dotenv').config({ path: require('path').join(__dirname, '../../.env') })
 const express = require('express')
 const cors = require('cors')
 const helmet = require('helmet')
@@ -16,6 +16,11 @@ app.use(helmet())
 app.use(cors({ origin: corsOrigin, credentials: true }))
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
+app.use((req, res, next) => {
+    // Express 5 leaves req.body undefined when there is no body
+    if (req.body === undefined) req.body = {}
+    next()
+})
 app.use((req, res, next) => {
     const cookies = req.headers.cookie ? req.headers.cookie.split(';') : []
     req.cookies = {}

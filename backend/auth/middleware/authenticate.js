@@ -1,9 +1,9 @@
-require('dotenv').config()
+require('dotenv').config({ path: require('path').join(__dirname, '../../../.env') })
 const jwt = require('jsonwebtoken')
 const getToken = require('../utils/getToken')
 const AppError = require('../../utils/appError')
 
-const JWT_SECRET = process.env.JWT_SECRET || 'my_super_secret_key'
+const JWT_SECRET = process.env.JWT_SECRET || 'dev_only_secret_change_me'
 
 function Authenticator(req, res, next) {
     try {

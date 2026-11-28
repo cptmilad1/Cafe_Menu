@@ -9,7 +9,9 @@
   "scripts": {
     "test": "node --test backend/__tests__/*.test.js",
     "start": "node backend/server/server.js",
-    "dev": "concurrently \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\"",
+    "dev": "concurrently -n api,web \"npm run dev:backend\" \"npm run dev --prefix frontend\"",
+    "dev:backend": "nodemon backend/server/server.js",
+    "setup": "npm install && npm install --prefix frontend",
     "db:schema": "node database/schema/run.js"
   },
   "keywords": [],
@@ -18,7 +20,6 @@
   "type": "commonjs",
   "dependencies": {
     "axios": "^1.21.1",
-    "bcrypt": "^6.0.0",
     "bcryptjs": "^3.0.2",
     "concurrently": "^10.0.7",
     "cors": "^2.8.5",
@@ -29,5 +30,8 @@
     "pg": "^8.13.1",
     "socket.io": "^4.8.1",
     "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
   }
 }
