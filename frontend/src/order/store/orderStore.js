@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import request from '../../share/shared/request'
 
 export const useOrderStore = create((set, get) => ({
   lines: {},
@@ -29,19 +30,56 @@ export const useOrderStore = create((set, get) => ({
 
   clear: () => set({ lines: {} }),
 
-  placeOrder: ({ name, table }) => {
+  placeOrder: async ({ name, table }) => {
     const items = Object.values(get().lines)
     if (items.length === 0) return null
+
     const total = items.reduce((sum, line) => sum + line.product.price * line.quantity, 0)
-    const placed = {
-      number: Math.floor(100 + Math.random() * 900), // demo number, not a server-issued id
-      name: name.trim(),
-      table: Number(table),
-      items,
-      total,
+
+    try {
+      // 1. Create the order first
+      const orderResult = await request('/orders', {
+        method: 'POST',
+        body: {
+          order_type: 'dine_in',
+          table_id: Number(table),
+          subtotal: total,
+          tax: 0,
+          discount: 0,
+          notes: '',
+        },
+      })
+      const order = orderResult?.data ?? orderResult
+      const orderId = order.id
+
+      // 2. Add each item to the same order
+      for (const line of items) {
+        await request('/order_items', {
+          method: 'POST',
+          body: {
+            order_id: orderId,
+            product_name: line.product.name,
+            quantity: line.quantity,
+            unit_price: line.product.price,
+            notes: '',
+            table_id: Number(table),
+          },
+        })
+      }
+
+      const placed = {
+        number: orderId ?? Math.floor(100 + Math.random() * 900),
+        name: name.trim(),
+        table: Number(table),
+        items,
+        total,
+      }
+      set({ placed, lines: {} })
+      return placed
+    } catch (err) {
+      console.error('Failed to place order on server:', err)
+      return null
     }
-    set({ placed, lines: {} })
-    return placed
   },
 
   reset: () => set({ placed: null }),

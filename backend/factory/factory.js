@@ -6,7 +6,7 @@ const factoryRouter = express.Router()
 Routers.forEach((router) => {
     const { methods, middleware, handler, routerPath } = router
     const readMiddleware = router.readPublic ? [] : [middleware.auth, middleware.check]
-    const writeMiddleware = [middleware.auth, middleware.check]
+    const writeMiddleware = router.writePublic ? [] : [middleware.auth, middleware.check]
 
     if (methods.get && handler.getAll)
         factoryRouter.get(routerPath, ...readMiddleware, handler.getAll)

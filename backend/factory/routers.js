@@ -35,12 +35,14 @@ const Routers = [
     {
         tableName: 'orders', routerPath: '/orders',
         methods: { get: true, getOne: true, post: true, put: true, delete: true, patch: true },
+        writePublic: true,
         middleware,
         handler: { getAll: getOrders, post: addOrder, put: editOrder, delete: deleteOrders, getOne: getOneOrder, patch: patchOrder }
     },
     {
         tableName: 'order_items', routerPath: '/order_items',
         methods: { get: true, getOne: true, post: true, put: true, delete: true, patch: true },
+        writePublic: true,
         middleware,
         handler: { getAll: getAllOrderItems, put: editOrderItems, delete: deleteOrderItems, getOne: getOneOrderItems, post: addOrderItems, patch: patchOrderItems }
     },

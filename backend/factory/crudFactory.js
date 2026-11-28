@@ -7,7 +7,7 @@ const tableColumns = {
     products: ['category_id', 'name', 'description', 'sku', 'price', 'is_available'],
     cafe_tables: ['name', 'capacity', 'status'],
     orders: ['order_type', 'status', 'payment_status', 'table_id', 'created_by', 'subtotal', 'tax', 'discount', 'notes'],
-    order_items: ['customer_id', 'order_id', 'product_id', 'product_name', 'quantity', 'unit_price', 'notes'],
+    order_items: ['order_id', 'product_id', 'product_name', 'quantity', 'unit_price', 'notes'],
     payments: ['order_id', 'amount', 'method', 'status', 'reference', 'received_by', 'paid_at']
 }
 
