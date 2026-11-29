@@ -35,9 +35,7 @@ app.get('/api/health', (req, res) => {
     res.status(200).json({ status: 'ok', uptime: process.uptime() })
 })
 
-app.use('/api/auth', AuthRouter)
 app.use('/auth', AuthRouter)
-app.use('/api', factoryRouter)
 app.use('/', factoryRouter)
 
 app.use((req, res) => Report(404, 'Route not found!', [], res))

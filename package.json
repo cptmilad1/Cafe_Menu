@@ -9,7 +9,7 @@
   "scripts": {
     "test": "node --test backend/__tests__/*.test.js",
     "start": "node backend/server/server.js",
-    "dev": "concurrently -n api,web \"npm run dev:backend\" \"npm run dev --prefix frontend\"",
+    "dev": "concurrently \"npm run dev --prefix frontend\" \"npm run dev --prefix backend\"",
     "dev:backend": "nodemon backend/server/server.js",
     "setup": "npm install && npm install --prefix frontend",
     "db:schema": "node database/schema/run.js"
@@ -28,6 +28,7 @@
     "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.3",
     "pg": "^8.13.1",
+    "react-icons": "^5.7.0",
     "socket.io": "^4.8.1",
     "zod": "^4.6.7"
   },
