@@ -5,6 +5,8 @@ import GlassPanel from '../../share/components/GlassPanel'
 import GlassButton from '../../share/components/GlassButton'
 import SectionShell from '../../share/components/SectionShell'
 import { formatPrice } from '../../share/utils/formatPrice'
+import AddCategoryForm from './AddCategoryForm'
+import AddOrderForm from './AddOrderForm'
 
 const ALLOWED_ROLES = ['admin', 'manager', 'cashier']
 
@@ -21,6 +23,7 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true)
 
   const allowed = Boolean(user && ALLOWED_ROLES.includes(user.role))
+  const isAdmin = Boolean(user && user.role === 'admin')
 
   useEffect(() => {
     if (!allowed) return
@@ -108,6 +111,13 @@ export default function Dashboard() {
           </ul>
         )}
       </GlassPanel>
+
+      {isAdmin && (
+        <div className="mt-10 grid gap-6 sm:grid-cols-2">
+          <AddCategoryForm />
+          <AddOrderForm />
+        </div>
+      )}
     </SectionShell>
   )
 }
