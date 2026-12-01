@@ -6,9 +6,9 @@ export const validateCustomer = ({ name, table }) => {
   else if (trimmed.length > 40) errors.name = 'Name must be 40 characters or fewer.'
 
   const tableNumber = Number(table)
-  if (table === '' || table == null) errors.table = 'Enter your table number.'
-  else if (!Number.isInteger(tableNumber) || tableNumber < 1 || tableNumber > 99) {
-    errors.table = 'Table number must be a whole number from 1 to 99.'
+  if (table === '' || table == null) errors.table = 'Select an available table.'
+  else if (!Number.isInteger(tableNumber) || tableNumber < 1) {
+    errors.table = 'Select a valid available table.'
   }
 
   return errors

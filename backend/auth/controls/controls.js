@@ -3,13 +3,16 @@ const jwt = require('jsonwebtoken')
 const bcrypt = require('bcryptjs')
 const pool = require('../../utils/pool')
 const signToken = require('../utils/signToken')
+const signRefreshToken = require('../utils/signRefreshToken')
 const insertToken = require('../utils/insertToken')
+const insertRefreshToken = require('../utils/insertRefreshToken')
 const getToken = require('../utils/getToken')
 const Report = require('../../utils/reportSenter')
 const AppError = require('../../utils/appError')
 const cryptoToken = require('../../utils/crypto')
 
 const JWT_SECRET = process.env.JWT_SECRET || 'dev_only_secret_change_me'
+const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || `${JWT_SECRET}:refresh`
 
 
 async function createUser(body) {
@@ -43,7 +46,9 @@ async function createUser(body) {
 
 function sendAuth(res, status, msg, user) {
     const token = signToken(user, JWT_SECRET)
+    const refreshToken = signRefreshToken(user, JWT_REFRESH_SECRET)
     insertToken(res, token)
+    insertRefreshToken(res, refreshToken)
     return Report(status, msg, { user, token }, res)
 }
 
@@ -80,10 +85,16 @@ async function signIn(req, res, next) {
 
 async function refreshToken(req, res, next) {
     try {
-        const token = getToken(req)
-        if (!token) throw new AppError(401, 'No token provided!')
-        const decoded = jwt.verify(token, JWT_SECRET)
-        const user = { id: decoded.id, role: decoded.role }
+        const token = req.cookies?.refresh_token
+        if (!token) throw new AppError(401, 'No refresh token provided!')
+        const decoded = jwt.verify(token, JWT_REFRESH_SECRET)
+        if (decoded.type !== 'refresh') throw new AppError(401, 'Invalid refresh token!')
+        const result = await pool.query(
+            'SELECT id, full_name, email, role, is_active FROM users WHERE id=$1',
+            [decoded.id]
+        )
+        const user = result.rows[0]
+        if (!user || !user.is_active) throw new AppError(401, 'Session is no longer available!')
         return sendAuth(res, 200, 'Token refreshed successfully', user)
     } catch (err) {
         next(err)

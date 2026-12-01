@@ -32,7 +32,7 @@ export const useOrderStore = create((set, get) => ({
 
   clear: () => set({ lines: {} }),
 
-  placeOrder: async ({ name, table }) => {
+  placeOrder: async ({ name, table, tableName }) => {
     const items = Object.values(get().lines)
     if (items.length === 0) return null
 
@@ -74,7 +74,7 @@ export const useOrderStore = create((set, get) => ({
       const placed = {
         number: orderId ?? Math.floor(100 + Math.random() * 900),
         name: name.trim(),
-        table: Number(table),
+        table: tableName || Number(table),
         items,
         total,
       }
