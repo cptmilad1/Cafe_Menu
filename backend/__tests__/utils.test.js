@@ -1,8 +1,10 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
+const jwt = require('jsonwebtoken')
 const AppError = require('../utils/appError')
 const Report = require('../utils/reportSenter')
 const validatorColumns = require('../utils/validBodyColumns')
+const signRefreshToken = require('../auth/utils/signRefreshToken')
 
 function fakeResponse() {
     return {
@@ -48,4 +50,13 @@ test('validatorColumns accepts allowed and missing values', () => {
 
 test('validatorColumns rejects unknown values', () => {
     assert.throws(() => validatorColumns('unknown', ['available']), AppError)
+})
+
+test('refresh tokens are signed with a refresh-only claim', () => {
+    const token = signRefreshToken({ id: 12, role: 'admin' }, 'test-refresh-secret')
+    const decoded = jwt.verify(token, 'test-refresh-secret')
+
+    assert.equal(decoded.id, 12)
+    assert.equal(decoded.role, 'admin')
+    assert.equal(decoded.type, 'refresh')
 })

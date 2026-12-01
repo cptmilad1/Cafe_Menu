@@ -1,8 +1,9 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import SectionShell from '../../share/components/SectionShell'
 import GlassPanel from '../../share/components/GlassPanel'
 import GlassButton from '../../share/components/GlassButton'
 import { formatPrice } from '../../share/utils/formatPrice'
+import request from '../../share/shared/request'
 import { selectItemCount, selectTotal, useOrderStore } from '../store/orderStore'
 import { validateCustomer } from '../utils/validateOrder'
 
@@ -35,6 +36,28 @@ const OrderSection = () => {
 
   const [form, setForm] = useState({ name: '', table: '' })
   const [errors, setErrors] = useState({})
+  const [tables, setTables] = useState([])
+  const [tablesLoading, setTablesLoading] = useState(true)
+  const [tablesError, setTablesError] = useState('')
+
+  useEffect(() => {
+    let active = true
+    request('/tables', { method: 'GET' })
+      .then((response) => {
+        const data = response?.data ?? response
+        if (active) {
+          setTables(Array.isArray(data) ? data.filter((table) => table.status === 'available') : [])
+        }
+      })
+      .catch((error) => {
+        if (active) setTablesError(error.message || 'Could not load available tables.')
+      })
+      .finally(() => {
+        if (active) setTablesLoading(false)
+      })
+
+    return () => { active = false }
+  }, [])
 
   const items = Object.values(lines)
   const update = (key) => (event) => setForm((prev) => ({ ...prev, [key]: event.target.value }))
@@ -44,7 +67,8 @@ const OrderSection = () => {
     const found = validateCustomer(form)
     setErrors(found)
     if (Object.keys(found).length > 0 || items.length === 0) return
-    const placed = await placeOrder(form)
+    const selectedTable = tables.find((table) => String(table.id) === form.table)
+    const placed = await placeOrder({ ...form, tableName: selectedTable?.name })
     if (!placed) return
     setForm({ name: '', table: '' })
     document.getElementById('barista')?.scrollIntoView()
@@ -97,14 +121,37 @@ const OrderSection = () => {
         <GlassPanel as="form" strong noValidate onSubmit={handleSubmit} className="space-y-4 p-6 lg:col-span-2" data-reveal>
           <h3 className="text-lg font-semibold">Hand it to the barista</h3>
           <Field label="Your name" value={form.name} onChange={update('name')} error={errors.name} autoComplete="given-name" placeholder="Sara" />
-          <Field label="Table number" type="number" inputMode="numeric" min="1" max="99" value={form.table} onChange={update('table')} error={errors.table} placeholder="12" />
+          <div>
+            <label htmlFor="order-table" className="mb-1 block text-sm font-semibold">Available table</label>
+            <select
+              id="order-table"
+              value={form.table}
+              onChange={update('table')}
+              required
+              disabled={tablesLoading || tables.length === 0}
+              aria-invalid={Boolean(errors.table)}
+              aria-describedby={errors.table ? 'order-table-error' : undefined}
+              className="min-h-11 w-full rounded-xl border border-crema-200/50 bg-roast-950/70 px-4 py-2 text-crema-50"
+            >
+              <option value="">{tablesLoading ? 'Loading tables...' : 'Select a table'}</option>
+              {tables.map((table) => (
+                <option key={table.id} value={table.id}>{table.name} · seats {table.capacity}</option>
+              ))}
+            </select>
+            {errors.table && <p id="order-table-error" role="alert" className="mt-1 text-sm text-ember-400">{errors.table}</p>}
+            {!tablesLoading && tables.length === 0 && (
+              <p role={tablesError ? 'alert' : 'status'} className="mt-1 text-sm text-ember-400">
+                {tablesError || 'No available tables are configured. Please ask staff to add or free a table.'}
+              </p>
+            )}
+          </div>
           {items.length === 0 && (
             <p className="text-sm text-crema-200">Add at least one item to place your order.</p>
           )}
           {orderError && (
             <p role="alert" className="text-sm text-ember-400">{orderError}</p>
           )}
-          <GlassButton type="submit" className="w-full" disabled={items.length === 0}>
+          <GlassButton type="submit" className="w-full" disabled={items.length === 0 || tables.length === 0 || tablesLoading}>
             Send order to barista
           </GlassButton>
         </GlassPanel>
