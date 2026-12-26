@@ -11,9 +11,18 @@ const Report = require('../../utils/reportSenter')
 const AppError = require('../../utils/appError')
 const cryptoToken = require('../../utils/crypto')
 
-const JWT_SECRET = process.env.JWT_SECRET || 'dev_only_secret_change_me'
-const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || `${JWT_SECRET}:refresh`
+const JWT_SECRET = process.env.JWT_SECRET
+const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET
 
+if (!JWT_SECRET || JWT_SECRET.length < 32) {
+    throw new Error('JWT_SECRET must be configured with at least 32 characters.')
+}
+if (!JWT_REFRESH_SECRET || JWT_REFRESH_SECRET.length < 32) {
+    throw new Error('JWT_REFRESH_SECRET must be configured with at least 32 characters.')
+}
+if (JWT_SECRET === JWT_REFRESH_SECRET) {
+    throw new Error('JWT_SECRET and JWT_REFRESH_SECRET must be different.')
+}
 
 async function createUser(body) {
     const { full_name, email, password } = body
@@ -61,7 +70,6 @@ async function signUp(req, res, next) {
     }
 }
 
-
 async function signIn(req, res, next) {
     try {
         const { email, password } = req.body
@@ -69,7 +77,7 @@ async function signIn(req, res, next) {
             throw new AppError(400, 'Email and password are required!')
 
         const result = await pool.query(
-            `SELECT id, full_name, email, role, is_active, password_hash FROM users WHERE email=$1`,[email]
+            `SELECT id, full_name, email, role, is_active, password_hash FROM users WHERE email=$1`, [email]
         )
         const user = result.rows[0]
         if (!user || !(await bcrypt.compare(String(password), user.password_hash)))
